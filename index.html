@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tapri Cafe | Fresh Pizza, Burgers & More</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #FFF9F2; color: #2D1B12; font-family: system-ui, -apple-system, sans-serif; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- Header -->
+  <header class="bg-[#2D1B12] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide text-amber-400">Tapri Cafe ☕🍕</h1>
+        <p class="text-xs text-amber-100/80">Owner: Kahaniya • Call: 8107964230</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="tel:+918107964230" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] text-xs font-bold px-3 py-2 rounded-lg">
+          📞 Call
+        </a>
+        <button onclick="openAdmin()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg border border-white/20">
+          ⚙️ Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="max-w-3xl mx-auto px-4 pt-4">
+    <div class="bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-white rounded-2xl p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block bg-green-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
+            ✅ Cash on Delivery (COD) Available
+          </span>
+          <h2 class="text-2xl font-bold">Hot Pizza, Crispy Burgers & Chilled Shakes!</h2>
+          <p class="text-sm text-amber-100 mt-1">Order directly on WhatsApp or call us for fast delivery.</p>
+        </div>
+        <div class="flex gap-2 mt-2 sm:mt-0">
+          <a href="https://wa.me/918107964230?text=Hello%20Tapri%20Cafe%2C%20I%20want%20to%20place%20an%20order." target="_blank"
+             class="bg-green-500 hover:bg-green-600 text-white text-sm font-bold px-4 py-2 rounded-xl shadow">
+            WhatsApp Us
+          </a>
+        </div>
+      </div>
+      <p class="text-xs text-amber-200 mt-3">Delivery Charge: <span id="heroDeliveryCharge" class="font-bold">₹30</span> per order</p>
+    </div>
+  </section>
+
+  <!-- Category Tabs -->
+  <nav class="max-w-3xl mx-auto px-4 mt-5">
+    <div id="categoryTabs" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+  </nav>
+
+  <!-- Menu List -->
+  <main class="max-w-3xl mx-auto px-4 mt-4">
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </main>
+
+  <!-- Reviews Section -->
+  <section class="max-w-3xl mx-auto px-4 mt-10">
+    <div class="bg-white rounded-2xl p-5 shadow border border-amber-100">
+      <h3 class="text-lg font-bold text-[#2D1B12] mb-1">⭐ Customer Reviews</h3>
+      <p class="text-xs text-stone-500 mb-4">Apna experience share karein aur dish ko rate karein!</p>
+
+      <form id="reviewForm" class="space-y-3 mb-6 bg-amber-50/70 p-4 rounded-xl border border-amber-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="revName" type="text" required placeholder="Aapka Naam"
+                 class="w-full px-3 py-2 text-sm rounded-lg border border-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <select id="revItem" class="w-full px-3 py-2 text-sm rounded-lg border border-amber-200 bg-white"></select>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-medium">Rating:</label>
+          <select id="revRating" class="px-3 py-1.5 text-sm rounded-lg border border-amber-200 bg-white">
+            <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+            <option value="4">⭐⭐⭐⭐ (4)</option>
+            <option value="3">⭐⭐⭐ (3)</option>
+            <option value="2">⭐⭐ (2)</option>
+            <option value="1">⭐ (1)</option>
+          </select>
+        </div>
+        <textarea id="revComment" required rows="2" placeholder="Pizza ya service kaisi lagi? Yahan likhein..."
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+        <button type="submit" class="bg-[#2D1B12] hover:bg-[#3E2723] text-amber-400 font-bold text-sm px-4 py-2 rounded-lg">
+          Submit Review
+        </button>
+      </form>
+
+      <div id="reviewsList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="max-w-3xl mx-auto px-4 mt-8 mb-6 text-center text-xs text-stone-500">
+    <p class="font-bold text-[#2D1B12] text-sm">Tapri Cafe</p>
+    <p>Owner: Kahaniya • Contact: <a href="tel:+918107964230" class="underline font-semibold">8107964230</a></p>
+    <p class="mt-1">Cash on Delivery Available • Freshly Prepared on Order</p>
+  </footer>
+
+  <!-- Floating Cart Bar -->
+  <div id="cartBar" class="hidden fixed bottom-0 left-0 right-0 bg-[#2D1B12] text-white p-3 shadow-2xl z-40">
+    <div class="max-w-3xl mx-auto flex items-center justify-between px-2">
+      <div>
+        <p id="cartBarCount" class="text-xs text-amber-200 font-semibold">0 items</p>
+        <p id="cartBarTotal" class="text-lg font-bold">₹0</p>
+      </div>
+      <button onclick="openCart()" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold px-5 py-2.5 rounded-xl text-sm shadow">
+        View Cart & Order →
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart / Checkout Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-lg font-bold">Your Order (COD)</h3>
+        <button onclick="closeCart()" class="text-stone-500 hover:text-black text-xl font-bold">&times;</button>
+      </div>
+
+      <div id="cartItems" class="space-y-2 mb-4"></div>
+
+      <div class="bg-amber-50 p-3 rounded-xl text-sm space-y-1 mb-4">
+        <div class="flex justify-between"><span>Item Total</span><span id="billSubtotal">₹0</span></div>
+        <div class="flex justify-between"><span>Delivery Charge</span><span id="billDelivery">₹30</span></div>
+        <div class="flex justify-between font-bold text-base border-t border-amber-200 pt-1 mt-1">
+          <span>Grand Total</span><span id="billGrand">₹0</span>
+        </div>
+        <p class="text-[11px] text-green-700 font-semibold pt-1">Payment Mode: Cash on Delivery (COD)</p>
+      </div>
+
+      <form id="checkoutForm" class="space-y-3">
+        <input id="custName" type="text" required placeholder="Aapka Naam *" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        <input id="custPhone" type="tel" required placeholder="Mobile Number *" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        <textarea id="custAddress" required rows="2" placeholder="Poora Delivery Address / Landmark *" class="w-full px-3 py-2 text-sm border rounded-lg"></textarea>
+        <input id="custNote" type="text" placeholder="Extra note (optional, e.g. extra spicy)" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl text-sm shadow">
+          📲 Order on WhatsApp (COD)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="text-lg font-bold">Admin Panel (Tapri Cafe)</h3>
+        <button onclick="closeAdmin()" class="text-stone-500 hover:text-black text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="mb-5 bg-amber-50 p-3 rounded-xl">
+        <label class="text-xs font-bold block mb-1">Delivery Charge (₹)</label>
+        <div class="flex gap-2">
+          <input id="adminDeliveryInput" type="number" class="w-full px-3 py-1.5 text-sm border rounded-lg" />
+          <button onclick="saveDeliveryCharge()" class="bg-[#2D1B12] text-amber-400 text-xs font-bold px-4 rounded-lg">Save</button>
+        </div>
+      </div>
+
+      <form id="addItemForm" class="space-y-2 mb-5 border-t pt-4">
+        <h4 class="font-bold text-sm">Add New Menu Item</h4>
+        <input id="newItemName" type="text" required placeholder="Item Name (e.g. Tandoori Pizza)" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="newItemCat" class="px-3 py-2 text-sm border rounded-lg bg-white">
+            <option>Pizza</option><option>Sandwich</option><option>Burger</option><option>Cold Coffee</option><option>Mojito</option><option>Other</option>
+          </select>
+          <input id="newItemPrice" type="number" required placeholder="Price (₹)" class="px-3 py-2 text-sm border rounded-lg" />
+        </div>
+        <input id="newItemDesc" type="text" placeholder="Short description" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold py-2 rounded-lg text-sm">
+          + Add Item
+        </button>
+      </form>
+
+      <div class="border-t pt-3">
+        <h4 class="font-bold text-sm mb-2">Manage Existing Items</h4>
+        <div id="adminItemList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+      <p class="text-[11px] text-stone-500 mt-3">* Note: Admin changes is device ke browser mein save hote hain. Sabhi customers ke liye permanent change code ke <code>defaultMenu</code> mein edit karein.</p>
+    </div>
+  </div>
+
+  <script>
+    const CAFE_PHONE = "918107964230";
+
+    // YAHAN SE AAP APNE PERMANENT PRICES EDIT KAR SAKTE HAIN
+    const defaultMenu = [
+      { id: 1, name: "Margherita Pizza (Small)", cat: "Pizza", price: 99, desc: "Classic cheese & tangy tomato sauce." },
+      { id: 2, name: "Margherita Pizza (Medium)", cat: "Pizza", price: 169, desc: "Classic cheese & tangy tomato sauce." },
+      { id: 3, name: "Farmhouse Pizza (Small)", cat: "Pizza", price: 129, desc: "Loaded with onion, capsicum, corn & tomato." },
+      { id: 4, name: "Farmhouse Pizza (Medium)", cat: "Pizza", price: 219, desc: "Loaded with onion, capsicum, corn & tomato." },
+      { id: 5, name: "Paneer Tikka Pizza (Medium)", cat: "Pizza", price: 249, desc: "Spiced paneer cubes with melting cheese." },
+      { id: 6, name: "Veg Grilled Sandwich", cat: "Sandwich", price: 69, desc: "Crispy toasted sandwich with fresh veggies." },
+      { id: 7, name: "Cheese Chilli Sandwich", cat: "Sandwich", price: 89, desc: "Spicy green chilli & loaded mozzarella." },
+      { id: 8, name: "Aloo Tikki Burger", cat: "Burger", price: 49, desc: "Crispy aloo patty with mayo & onion." },
+      { id: 9, name: "Double Cheese Burger", cat: "Burger", price: 89, desc: "Crispy veg patty with double cheese slice." },
+      { id: 10, name: "Classic Cold Coffee", cat: "Cold Coffee", price: 79, desc: "Thick, creamy & chilled cafe-style coffee." },
+      { id: 11, name: "Brownie Shake", cat: "Cold Coffee", price: 119, desc: "Rich chocolate shake blended with brownie." },
+      { id: 12, name: "Virgin Mint Mojito", cat: "Mojito", price: 69, desc: "Refreshing mint, lemon & sparkling soda." },
+      { id: 13, name: "Blue Lagoon Mojito", cat: "Mojito", price: 79, desc: "Cool blue curacao mocktail." }
+    ];
+
+    const defaultReviews = [
+      { name: "Rahul S.", item: "Farmhouse Pizza (Medium)", rating: 5, comment: "Cheese aur crust ekdum zabardast tha! Delivery bhi time par hui." },
+      { name: "Priya K.", item: "Classic Cold Coffee", rating: 5, comment: "Best cold coffee in town, value for money!" }
+    ];
+
+    let menu = JSON.parse(localStorage.getItem("tapri_menu")) || defaultMenu;
+    let deliveryCharge = Number(localStorage.getItem("tapri_delivery")) || 30;
+    let reviews = JSON.parse(localStorage.getItem("tapri_reviews")) || defaultReviews;
+    let cart = {};
+    let activeCat = "All";
+
+    function saveData() {
+      localStorage.setItem("tapri_menu", JSON.stringify(menu));
+      localStorage.setItem("tapri_delivery", deliveryCharge);
+      localStorage.setItem("tapri_reviews", JSON.stringify(reviews));
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menu.map(i => i.cat))];
+      document.getElementById("categoryTabs").innerHTML = cats.map(c => `
+        <button onclick="setCat('${c}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
+          activeCat === c ? 'bg-[#2D1B12] text-amber-400 border-[#2D1B12]' : 'bg-white text-[#2D1B12] border-amber-200'
+        }">${c}</button>
+      `).join("");
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const items = activeCat === "All" ? menu : menu.filter(i => i.cat === activeCat);
+      document.getElementById("heroDeliveryCharge").innerText = "₹" + deliveryCharge;
+      document.getElementById("menuGrid").innerHTML = items.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <h4 class="font-bold text-sm text-[#2D1B12]">🟢 ${item.name}</h4>
+                <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-semibold">${item.cat}</span>
+              </div>
+              <p class="text-xs text-stone-500 mt-1">${item.desc || ''}</p>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2 border-t border-amber-50">
+              <span class="font-bold text-base text-[#2D1B12]">₹${item.price}</span>
+              ${qty === 0 ? `
+                <button onclick="updateQty(${item.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold text-xs px-4 py-1.5 rounded-lg">
+                  + Add
+                </button>
+              ` : `
+                <div class="flex items-center gap-2 bg-[#2D1B12] text-white rounded-lg px-2 py-1">
+                  <button onclick="updateQty(${item.id}, -1)" class="font-bold px-1.5">−</button>
+                  <span class="text-xs font-bold">${qty}</span>
+                  <button onclick="updateQty(${item.id}, 1)" class="font-bold px-1.5">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+      if (!document.getElementById("cartModal").classList.contains("hidden")) renderCartModal();
+    }
+
+    function getCartSummary() {
+      let count = 0, subtotal = 0, lines = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = menu.find(i => i.id == id);
+        if (item) {
+          count += qty;
+          subtotal += item.price * qty;
+          lines.push({ ...item, qty });
+        }
+      }
+      return { count, subtotal, grandTotal: subtotal + (count > 0 ? deliveryCharge : 0), lines };
+    }
+
+    function updateCartBar() {
+      const { count, subtotal } = getCartSummary();
+      const bar = document.getElementById("cartBar");
+      if (count > 0) {
+        bar.classList.remove("hidden");
+        document.getElementById("cartBarCount").innerText = `${count} item${count > 1 ? 's' : ''} added`;
+        document.getElementById("cartBarTotal").innerText = `₹${subtotal} + ₹${deliveryCharge} del.`;
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    function openCart() {
+      document.getElementById("cartModal").classList.remove("hidden");
+      renderCartModal();
+    }
+    function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
+
+    function renderCartModal() {
+      const { count, subtotal, grandTotal, lines } = getCartSummary();
+      if (count === 0) { closeCart(); return; }
+      document.getElementById("cartItems").innerHTML = lines.map(item => `
+        <div class="flex justify-between items-center text-sm bg-stone-50 p-2.5 rounded-lg">
+          <div>
+            <p class="font-semibold">${item.name}</p>
+            <p class="text-xs text-stone-500">₹${item.price} × ${item.qty} = ₹${item.price * item.qty}</p>
+          </div>
+          <div class="flex items-center gap-2 bg-[#2D1B12] text-white rounded-lg px-2 py-0.5 text-xs">
+            <button onclick="updateQty(${item.id}, -1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("billSubtotal").innerText = "₹" + subtotal;
+      document.getElementById("billDelivery").innerText = "₹" + deliveryCharge;
+      document.getElementById("billGrand").innerText = "₹" + grandTotal;
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { lines, subtotal, grandTotal } = getCartSummary();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const addr = document.getElementById("custAddress").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+
+      let msg = `*New Order - Tapri Cafe* 🍕\n`;
+      msg += `--------------------------\n`;
+      lines.forEach(i => { msg += `• ${i.name} x ${i.qty} = ₹${i.price * i.qty}\n`; });
+      msg += `--------------------------\n`;
+      msg += `Subtotal: ₹${subtotal}\n`;
+      msg += `Delivery Charge: ₹${deliveryCharge}\n`;
+      msg += `*Grand Total: ₹${grandTotal} (COD)*\n`;
+      msg += `--------------------------\n`;
+      msg += `Name: ${name}\nPhone: ${phone}\nAddress: ${addr}`;
+      if (note) msg += `\nNote: ${note}`;
+
+      window.open(`https://wa.me/${CAFE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    // Reviews
+    function renderReviews() {
+      const sel = document.getElementById("revItem");
+      sel.innerHTML = menu.map(i => `<option value="${i.name}">${i.name}</option>`).join("");
+      document.getElementById("reviewsList").innerHTML = reviews.map(r => `
+        <div class="border-b border-amber-100 pb-3 last:border-0">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-sm">${r.name}</span>
+            <span class="text-xs text-amber-500">${"⭐".repeat(r.rating)}</span>
+          </div>
+          <p class="text-[11px] text-amber-800 font-semibold">${r.item}</p>
+          <p class="text-xs text-stone-600 mt-1">${r.comment}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      reviews.unshift({
+        name: document.getElementById("revName").value.trim(),
+        item: document.getElementById("revItem").value,
+        rating: Number(document.getElementById("revRating").value),
+        comment: document.getElementById("revComment").value.trim()
+      });
+      saveData();
+      e.target.reset();
+      renderReviews();
+    });
+
+    // Admin
+    function openAdmin() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminDeliveryInput").value = deliveryCharge;
+      renderAdminList();
+    }
+    function closeAdmin() { document.getElementById("adminModal").classList.add("hidden"); }
+
+    function saveDeliveryCharge() {
+      const val = Number(document.getElementById("adminDeliveryInput").value);
+      if (val >= 0) {
+        deliveryCharge = val;
+        saveData();
+        renderMenu();
+        updateCartBar();
+        alert("Delivery charge updated to ₹" + val);
+      }
+    }
+
+    function renderAdminList() {
+      document.getElementById("adminItemList").innerHTML = menu.map(i => `
+        <div class="flex justify-between items-center text-xs bg-stone-50 p-2 rounded-lg">
+          <span><strong>${i.name}</strong> - ₹${i.price} (${i.cat})</span>
+          <button onclick="deleteItem(${i.id})" class="text-red-600 font-bold px-2">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteItem(id) {
+      menu = menu.filter(i => i.id !== id);
+      delete cart[id];
+      saveData();
+      renderAdminList();
+      renderCategories();
+      renderMenu();
+      renderReviews();
+      updateCartBar();
+    }
+
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      menu.push({
+        id: Date.now(),
+        name: document.getElementById("newItemName").value.trim(),
+        cat: document.getElementById("newItemCat").value,
+        price: Number(document.getElementById("newItemPrice").value),
+        desc: document.getElementById("newItemDesc").value.trim()
+      });
+      saveData();
+      e.target.reset();
+      renderAdminList();
+      renderCategories();
+      renderMenu();
+      renderReviews();
+    });
+
+    // Init
+    renderCategories();
+    renderMenu();
+    renderReviews();
+    updateCartBar();
+  </script>
+</body>
+</html>
