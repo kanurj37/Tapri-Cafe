@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tapri Cafe | Fresh Pizza, Burgers & More</title>
+  <title>Tapri Cafe | Fresh Pizza, Burgers & Combos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #FFF9F2; color: #2D1B12; font-family: system-ui, -apple-system, sans-serif; }
@@ -23,8 +23,8 @@
         <a href="tel:+918107964230" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] text-xs font-bold px-3 py-2 rounded-lg">
           📞 Call
         </a>
-        <button onclick="openAdmin()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg border border-white/20">
-          ⚙️ Admin
+        <button onclick="openAdminLogin()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg border border-white/20">
+          🔒 Admin
         </button>
       </div>
     </div>
@@ -38,7 +38,7 @@
           <span class="inline-block bg-green-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2">
             ✅ Cash on Delivery (COD) Available
           </span>
-          <h2 class="text-2xl font-bold">Hot Pizza, Crispy Burgers & Chilled Shakes!</h2>
+          <h2 class="text-2xl font-bold">Hot Pizza, Crispy Burgers & Value Combos!</h2>
           <p class="text-sm text-amber-100 mt-1">Order directly on WhatsApp or call us for fast delivery.</p>
         </div>
         <div class="flex gap-2 mt-2 sm:mt-0">
@@ -59,7 +59,7 @@
 
   <!-- Menu List -->
   <main class="max-w-3xl mx-auto px-4 mt-4">
-    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
   </main>
 
   <!-- Reviews Section -->
@@ -146,63 +146,116 @@
     </div>
   </div>
 
-  <!-- Admin Modal -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5">
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h3 class="text-lg font-bold">Admin Panel (Tapri Cafe)</h3>
-        <button onclick="closeAdmin()" class="text-stone-500 hover:text-black text-xl font-bold">&times;</button>
+        <h3 class="text-lg font-bold">🔐 Owner Login</h3>
+        <button onclick="closeAdminLogin()" class="text-stone-500 hover:text-black text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-stone-500 mb-3">Sirf Admin hi menu, price, combo aur photos edit kar sakte hain.</p>
+      <form id="adminLoginForm" class="space-y-3">
+        <input id="adminPassInput" type="password" required placeholder="Enter Admin Password"
+               class="w-full px-3 py-2 text-sm border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <p id="loginError" class="hidden text-xs text-red-600 font-semibold">Galat password! Kripya sahi password dalein.</p>
+        <button type="submit" class="w-full bg-[#2D1B12] hover:bg-[#3E2723] text-amber-400 font-bold py-2.5 rounded-lg text-sm">
+          Unlock Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-bold">Admin Panel (Owner Rights)</h3>
+          <p class="text-[11px] text-green-700 font-semibold">● Logged in as Admin</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="logoutAdmin()" class="text-xs bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-lg">Logout</button>
+          <button onclick="closeAdmin()" class="text-stone-500 hover:text-black text-xl font-bold">&times;</button>
+        </div>
       </div>
 
+      <!-- Delivery Charge -->
       <div class="mb-5 bg-amber-50 p-3 rounded-xl">
         <label class="text-xs font-bold block mb-1">Delivery Charge (₹)</label>
         <div class="flex gap-2">
-          <input id="adminDeliveryInput" type="number" class="w-full px-3 py-1.5 text-sm border rounded-lg" />
+          <input id="adminDeliveryInput" type="number" min="0" class="w-full px-3 py-1.5 text-sm border rounded-lg" />
           <button onclick="saveDeliveryCharge()" class="bg-[#2D1B12] text-amber-400 text-xs font-bold px-4 rounded-lg">Save</button>
         </div>
       </div>
 
-      <form id="addItemForm" class="space-y-2 mb-5 border-t pt-4">
-        <h4 class="font-bold text-sm">Add New Menu Item</h4>
-        <input id="newItemName" type="text" required placeholder="Item Name (e.g. Tandoori Pizza)" class="w-full px-3 py-2 text-sm border rounded-lg" />
+      <!-- Add / Edit Item Form -->
+      <form id="addItemForm" class="space-y-2.5 mb-5 border-t pt-4">
+        <div class="flex justify-between items-center">
+          <h4 id="formTitle" class="font-bold text-sm">Add New Menu Item / Combo</h4>
+          <button type="button" id="cancelEditBtn" onclick="resetItemForm()" class="hidden text-xs text-red-600 font-bold underline">Cancel Edit</button>
+        </div>
+        <input type="hidden" id="editItemId" value="" />
+        <input id="newItemName" type="text" required placeholder="Item Name (e.g. Tandoori Pizza / Special Combo)" class="w-full px-3 py-2 text-sm border rounded-lg" />
         <div class="grid grid-cols-2 gap-2">
           <select id="newItemCat" class="px-3 py-2 text-sm border rounded-lg bg-white">
-            <option>Pizza</option><option>Sandwich</option><option>Burger</option><option>Cold Coffee</option><option>Mojito</option><option>Other</option>
+            <option>Combos</option>
+            <option>Pizza</option>
+            <option>Sandwich</option>
+            <option>Burger</option>
+            <option>Cold Coffee</option>
+            <option>Mojito</option>
+            <option>Other</option>
           </select>
-          <input id="newItemPrice" type="number" required placeholder="Price (₹)" class="px-3 py-2 text-sm border rounded-lg" />
+          <input id="newItemPrice" type="number" min="1" required placeholder="Price (₹)" class="px-3 py-2 text-sm border rounded-lg" />
         </div>
-        <input id="newItemDesc" type="text" placeholder="Short description" class="w-full px-3 py-2 text-sm border rounded-lg" />
-        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold py-2 rounded-lg text-sm">
+        <input id="newItemDesc" type="text" placeholder="Short description (e.g. 1 Pizza + 1 Cold Coffee)" class="w-full px-3 py-2 text-sm border rounded-lg" />
+        
+        <!-- Photo Input -->
+        <div class="bg-stone-50 p-2.5 rounded-lg border border-stone-200 space-y-2">
+          <label class="text-xs font-bold block">Item Photo (Upload karein ya URL dalein)</label>
+          <input id="newItemPhotoFile" type="file" accept="image/*" class="w-full text-xs" />
+          <input id="newItemPhotoUrl" type="url" placeholder="Ya image link paste karein (https://...)" class="w-full px-2.5 py-1.5 text-xs border rounded-lg bg-white" />
+        </div>
+
+        <button id="saveItemBtn" type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold py-2.5 rounded-lg text-sm">
           + Add Item
         </button>
       </form>
 
+      <!-- Existing Items -->
       <div class="border-t pt-3">
-        <h4 class="font-bold text-sm mb-2">Manage Existing Items</h4>
-        <div id="adminItemList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        <h4 class="font-bold text-sm mb-2">Manage Existing Items (Edit / Delete)</h4>
+        <div id="adminItemList" class="space-y-2 max-h-60 overflow-y-auto"></div>
       </div>
-      <p class="text-[11px] text-stone-500 mt-3">* Note: Admin changes is device ke browser mein save hote hain. Sabhi customers ke liye permanent change code ke <code>defaultMenu</code> mein edit karein.</p>
+
+      <p class="text-[11px] text-stone-500 mt-3 bg-stone-50 p-2 rounded-lg">
+        <strong>Note:</strong> Admin panel ke changes abhi is device ke browser (<code>localStorage</code>) mein save hote hain. Agar aap chahte hain ki naye prices/photos sabhi customers ke phone par automatically dikhein, to ek online database (jaise Firebase) jodna hoga ya code ke <code>defaultMenu</code> mein update karke site host karni hogi.
+      </p>
     </div>
   </div>
 
   <script>
     const CAFE_PHONE = "918107964230";
+    const ADMIN_PASSWORD = "Sanjay@4230";
 
-    // YAHAN SE AAP APNE PERMANENT PRICES EDIT KAR SAKTE HAIN
+    // YAHAN SE AAP APNE PERMANENT ITEMS, COMBOS, PRICES AUR PHOTOS EDIT KAR SAKTE HAIN
     const defaultMenu = [
-      { id: 1, name: "Margherita Pizza (Small)", cat: "Pizza", price: 99, desc: "Classic cheese & tangy tomato sauce." },
-      { id: 2, name: "Margherita Pizza (Medium)", cat: "Pizza", price: 169, desc: "Classic cheese & tangy tomato sauce." },
-      { id: 3, name: "Farmhouse Pizza (Small)", cat: "Pizza", price: 129, desc: "Loaded with onion, capsicum, corn & tomato." },
-      { id: 4, name: "Farmhouse Pizza (Medium)", cat: "Pizza", price: 219, desc: "Loaded with onion, capsicum, corn & tomato." },
-      { id: 5, name: "Paneer Tikka Pizza (Medium)", cat: "Pizza", price: 249, desc: "Spiced paneer cubes with melting cheese." },
-      { id: 6, name: "Veg Grilled Sandwich", cat: "Sandwich", price: 69, desc: "Crispy toasted sandwich with fresh veggies." },
-      { id: 7, name: "Cheese Chilli Sandwich", cat: "Sandwich", price: 89, desc: "Spicy green chilli & loaded mozzarella." },
-      { id: 8, name: "Aloo Tikki Burger", cat: "Burger", price: 49, desc: "Crispy aloo patty with mayo & onion." },
-      { id: 9, name: "Double Cheese Burger", cat: "Burger", price: 89, desc: "Crispy veg patty with double cheese slice." },
-      { id: 10, name: "Classic Cold Coffee", cat: "Cold Coffee", price: 79, desc: "Thick, creamy & chilled cafe-style coffee." },
-      { id: 11, name: "Brownie Shake", cat: "Cold Coffee", price: 119, desc: "Rich chocolate shake blended with brownie." },
-      { id: 12, name: "Virgin Mint Mojito", cat: "Mojito", price: 69, desc: "Refreshing mint, lemon & sparkling soda." },
-      { id: 13, name: "Blue Lagoon Mojito", cat: "Mojito", price: 79, desc: "Cool blue curacao mocktail." }
+      { id: 101, name: "Pizza + Cold Coffee Combo", cat: "Combos", price: 169, desc: "1 Margherita Pizza (Small) + 1 Classic Cold Coffee.", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" },
+      { id: 102, name: "Burger + Mojito Combo", cat: "Combos", price: 109, desc: "1 Aloo Tikki Burger + 1 Virgin Mint Mojito.", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" },
+      { id: 103, name: "Friends Party Combo", cat: "Combos", price: 349, desc: "1 Farmhouse Pizza (Medium) + 2 Burgers + 2 Cold Coffee.", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" },
+      { id: 1, name: "Margherita Pizza (Small)", cat: "Pizza", price: 99, desc: "Classic cheese & tangy tomato sauce.", image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80" },
+      { id: 2, name: "Margherita Pizza (Medium)", cat: "Pizza", price: 169, desc: "Classic cheese & tangy tomato sauce.", image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80" },
+      { id: 3, name: "Farmhouse Pizza (Small)", cat: "Pizza", price: 129, desc: "Loaded with onion, capsicum, corn & tomato.", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" },
+      { id: 4, name: "Farmhouse Pizza (Medium)", cat: "Pizza", price: 219, desc: "Loaded with onion, capsicum, corn & tomato.", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80" },
+      { id: 5, name: "Paneer Tikka Pizza (Medium)", cat: "Pizza", price: 249, desc: "Spiced paneer cubes with melting cheese.", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80" },
+      { id: 6, name: "Veg Grilled Sandwich", cat: "Sandwich", price: 69, desc: "Crispy toasted sandwich with fresh veggies.", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80" },
+      { id: 7, name: "Cheese Chilli Sandwich", cat: "Sandwich", price: 89, desc: "Spicy green chilli & loaded mozzarella.", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80" },
+      { id: 8, name: "Aloo Tikki Burger", cat: "Burger", price: 49, desc: "Crispy aloo patty with mayo & onion.", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" },
+      { id: 9, name: "Double Cheese Burger", cat: "Burger", price: 89, desc: "Crispy veg patty with double cheese slice.", image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&q=80" },
+      { id: 10, name: "Classic Cold Coffee", cat: "Cold Coffee", price: 79, desc: "Thick, creamy & chilled cafe-style coffee.", image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" },
+      { id: 11, name: "Brownie Shake", cat: "Cold Coffee", price: 119, desc: "Rich chocolate shake blended with brownie.", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80" },
+      { id: 12, name: "Virgin Mint Mojito", cat: "Mojito", price: 69, desc: "Refreshing mint, lemon & sparkling soda.", image: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=600&q=80" },
+      { id: 13, name: "Blue Lagoon Mojito", cat: "Mojito", price: 79, desc: "Cool blue curacao mocktail.", image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&q=80" }
     ];
 
     const defaultReviews = [
@@ -210,16 +263,17 @@
       { name: "Priya K.", item: "Classic Cold Coffee", rating: 5, comment: "Best cold coffee in town, value for money!" }
     ];
 
-    let menu = JSON.parse(localStorage.getItem("tapri_menu")) || defaultMenu;
-    let deliveryCharge = Number(localStorage.getItem("tapri_delivery")) || 30;
-    let reviews = JSON.parse(localStorage.getItem("tapri_reviews")) || defaultReviews;
+    let menu = JSON.parse(localStorage.getItem("tapri_menu_v2")) || defaultMenu;
+    let deliveryCharge = localStorage.getItem("tapri_delivery_v2") !== null ? Number(localStorage.getItem("tapri_delivery_v2")) : 30;
+    let reviews = JSON.parse(localStorage.getItem("tapri_reviews_v2")) || defaultReviews;
     let cart = {};
     let activeCat = "All";
+    let isAdminLoggedIn = false;
 
     function saveData() {
-      localStorage.setItem("tapri_menu", JSON.stringify(menu));
-      localStorage.setItem("tapri_delivery", deliveryCharge);
-      localStorage.setItem("tapri_reviews", JSON.stringify(reviews));
+      localStorage.setItem("tapri_menu_v2", JSON.stringify(menu));
+      localStorage.setItem("tapri_delivery_v2", deliveryCharge);
+      localStorage.setItem("tapri_reviews_v2", JSON.stringify(reviews));
     }
 
     function renderCategories() {
@@ -227,7 +281,7 @@
       document.getElementById("categoryTabs").innerHTML = cats.map(c => `
         <button onclick="setCat('${c}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
           activeCat === c ? 'bg-[#2D1B12] text-amber-400 border-[#2D1B12]' : 'bg-white text-[#2D1B12] border-amber-200'
-        }">${c}</button>
+        }">${c === 'Combos' ? '🔥 Combos' : c}</button>
       `).join("");
     }
 
@@ -242,19 +296,24 @@
       document.getElementById("heroDeliveryCharge").innerText = "₹" + deliveryCharge;
       document.getElementById("menuGrid").innerHTML = items.map(item => {
         const qty = cart[item.id] || 0;
+        const imgTag = item.image
+          ? `<img src="${item.image}" alt="${item.name}" class="w-full h-36 object-cover rounded-xl mb-3 bg-amber-50" loading="lazy" />`
+          : `<div class="w-full h-36 bg-amber-50 rounded-xl mb-3 flex items-center justify-center text-3xl">🍽️</div>`;
+
         return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100 flex flex-col justify-between">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-100 flex flex-col justify-between">
             <div>
+              ${imgTag}
               <div class="flex justify-between items-start gap-2">
                 <h4 class="font-bold text-sm text-[#2D1B12]">🟢 ${item.name}</h4>
-                <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-semibold">${item.cat}</span>
+                <span class="text-[10px] ${item.cat === 'Combos' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-900'} px-2 py-0.5 rounded-full font-bold whitespace-nowrap">${item.cat}</span>
               </div>
               <p class="text-xs text-stone-500 mt-1">${item.desc || ''}</p>
             </div>
             <div class="flex items-center justify-between mt-3 pt-2 border-t border-amber-50">
               <span class="font-bold text-base text-[#2D1B12]">₹${item.price}</span>
               ${qty === 0 ? `
-                <button onclick="updateQty(${item.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold text-xs px-4 py-1.5 rounded-lg">
+                <button onclick="updateQty(${item.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-[#2D1B12] font-bold text-xs px-4 py-1.5 rounded-lg shadow-sm">
                   + Add
                 </button>
               ` : `
@@ -381,15 +440,53 @@
       renderReviews();
     });
 
-    // Admin
+    // Admin Authentication
+    function openAdminLogin() {
+      if (isAdminLoggedIn) {
+        openAdmin();
+        return;
+      }
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("adminLoginModal").classList.remove("hidden");
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("adminPassInput").value;
+      if (entered === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        closeAdminLogin();
+        openAdmin();
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    });
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      closeAdmin();
+    }
+
+    // Admin Panel Functions (Protected by isAdminLoggedIn)
     function openAdmin() {
+      if (!isAdminLoggedIn) return openAdminLogin();
       document.getElementById("adminModal").classList.remove("hidden");
       document.getElementById("adminDeliveryInput").value = deliveryCharge;
       renderAdminList();
     }
-    function closeAdmin() { document.getElementById("adminModal").classList.add("hidden"); }
+
+    function closeAdmin() {
+      document.getElementById("adminModal").classList.add("hidden");
+      resetItemForm();
+    }
 
     function saveDeliveryCharge() {
+      if (!isAdminLoggedIn) return;
       const val = Number(document.getElementById("adminDeliveryInput").value);
       if (val >= 0) {
         deliveryCharge = val;
@@ -402,14 +499,48 @@
 
     function renderAdminList() {
       document.getElementById("adminItemList").innerHTML = menu.map(i => `
-        <div class="flex justify-between items-center text-xs bg-stone-50 p-2 rounded-lg">
-          <span><strong>${i.name}</strong> - ₹${i.price} (${i.cat})</span>
-          <button onclick="deleteItem(${i.id})" class="text-red-600 font-bold px-2">Delete</button>
+        <div class="flex justify-between items-center text-xs bg-stone-50 p-2 rounded-lg gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            ${i.image ? `<img src="${i.image}" class="w-9 h-9 rounded object-cover flex-shrink-0" />` : `<div class="w-9 h-9 rounded bg-amber-100 flex items-center justify-center flex-shrink-0">🍽️</div>`}
+            <div class="truncate">
+              <strong class="block truncate">${i.name}</strong>
+              <span class="text-stone-500">₹${i.price} • ${i.cat}</span>
+            </div>
+          </div>
+          <div class="flex gap-1.5 flex-shrink-0">
+            <button onclick="editItem(${i.id})" class="text-blue-700 bg-blue-50 font-bold px-2 py-1 rounded">Edit</button>
+            <button onclick="deleteItem(${i.id})" class="text-red-600 bg-red-50 font-bold px-2 py-1 rounded">Delete</button>
+          </div>
         </div>
       `).join("");
     }
 
+    function editItem(id) {
+      if (!isAdminLoggedIn) return;
+      const item = menu.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("newItemName").value = item.name;
+      document.getElementById("newItemCat").value = item.cat;
+      document.getElementById("newItemPrice").value = item.price;
+      document.getElementById("newItemDesc").value = item.desc || "";
+      document.getElementById("newItemPhotoUrl").value = (item.image && item.image.startsWith("http")) ? item.image : "";
+      document.getElementById("formTitle").innerText = "Edit Item: " + item.name;
+      document.getElementById("saveItemBtn").innerText = "Save Changes";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+    }
+
+    function resetItemForm() {
+      document.getElementById("addItemForm").reset();
+      document.getElementById("editItemId").value = "";
+      document.getElementById("formTitle").innerText = "Add New Menu Item / Combo";
+      document.getElementById("saveItemBtn").innerText = "+ Add Item";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
     function deleteItem(id) {
+      if (!isAdminLoggedIn) return;
+      if (!confirm("Kya aap is item ko delete karna chahte hain?")) return;
       menu = menu.filter(i => i.id !== id);
       delete cart[id];
       saveData();
@@ -420,21 +551,51 @@
       updateCartBar();
     }
 
-    document.getElementById("addItemForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      menu.push({
-        id: Date.now(),
-        name: document.getElementById("newItemName").value.trim(),
-        cat: document.getElementById("newItemCat").value,
-        price: Number(document.getElementById("newItemPrice").value),
-        desc: document.getElementById("newItemDesc").value.trim()
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
+    }
+
+    document.getElementById("addItemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminLoggedIn) return;
+
+      const editId = document.getElementById("editItemId").value;
+      const name = document.getElementById("newItemName").value.trim();
+      const cat = document.getElementById("newItemCat").value;
+      const price = Number(document.getElementById("newItemPrice").value);
+      const desc = document.getElementById("newItemDesc").value.trim();
+      const photoFile = document.getElementById("newItemPhotoFile").files[0];
+      const photoUrl = document.getElementById("newItemPhotoUrl").value.trim();
+
+      let image = photoUrl;
+      if (photoFile) {
+        image = await readFileAsBase64(photoFile);
+      } else if (editId && !photoUrl) {
+        const existing = menu.find(i => i.id == editId);
+        if (existing) image = existing.image;
+      }
+
+      if (editId) {
+        const idx = menu.findIndex(i => i.id == editId);
+        if (idx !== -1) {
+          menu[idx] = { ...menu[idx], name, cat, price, desc, image };
+        }
+      } else {
+        menu.push({ id: Date.now(), name, cat, price, desc, image });
+      }
+
       saveData();
-      e.target.reset();
+      resetItemForm();
       renderAdminList();
       renderCategories();
       renderMenu();
       renderReviews();
+      updateCartBar();
     });
 
     // Init
